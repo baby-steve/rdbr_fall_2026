@@ -11,6 +11,7 @@ def get_model(name: str):
     from models.double_pendulum_fb import DoublePendulumFB
     from models.lever import Lever
     from models.quadruped import Quadruped
+    from models.quadruped_fb import QuadrupedFB
     from models.slider import Slider
     from models.spring import Spring
 
@@ -25,6 +26,8 @@ def get_model(name: str):
             return Lever()
         case "Quadruped":
             return Quadruped()
+        case "QuadrupedFB":
+            return QuadrupedFB()
         case "Slider":
             return Slider()
         case "Spring":
@@ -352,7 +355,7 @@ class Model:
             # iset = self.gc_body == i
             v = xa[j_idx].inv_apply(vb[j_idx])
 
-            pt = xa[j_idx].inv_apply(self.gc_point[p_idx].reshape(3,))
+            pt = xa[j_idx].inv_apply(self.gc_point[p_idx]) # .reshape(3,)
             vpt = v.as_point(pt)
             pos[p_idx] = pt
             vel[p_idx] = vpt

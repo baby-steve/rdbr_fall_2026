@@ -243,6 +243,10 @@ class PluckerTransform:
         assert r.shape == (3,)
         return cls(np.eye(3, 3), r)
 
+    @classmethod
+    def eye(cls):
+        return cls(np.eye(3), np.zeros((3,)))
+
     def inv(self):
         return PluckerTransform(self.E.T, -self.E @ self.r)
 
@@ -436,10 +440,10 @@ class RigidBodyInertia:
         return cls(m, h, inertia_tensor)
 
     @classmethod
-    def cuboid(cls, m, w, h, d, com):
+    def cuboid(cls, m, x, y, z, com):
         # TODO: validate that the directions are correct.
-        a = (1 / 12) * m * (h**2 + d**2)
-        b = (1 / 12) * m * (w**2 + h**2)
+        a = (1 / 12) * m * (y**2 + z**2)
+        b = (1 / 12) * m * (x**2 + y**2)
         inertia_tensor = np.array([[a, 0.0, 0.0], [0.0, a, 0.0], [0.0, 0.0, b]])
         inertia_tensor = inertia_tensor + m * crv(com) @ crv(com).T
         h = m * com

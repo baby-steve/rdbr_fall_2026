@@ -27,10 +27,13 @@ class FuryGraphicsManager:
 
         self.actor_groups = {}
 
+        color = (0, 0, 1)
+
         for body_id, insts in model.appearance.items():
             actors = []
             for inst in insts:
                 if type(inst) is graphics.DrawColor:
+                    color = inst.color
                     continue
 
                 if body_id == "base":
@@ -42,7 +45,7 @@ class FuryGraphicsManager:
                 if type(inst) is graphics.DrawCylinder:
                     a = actor.cylinder(
                         centers=center,
-                        colors=(0, 0, 1),
+                        colors=color, #(0, 0, 1),
                         radii=inst.radius,
                         height=inst.height,  # pyright: ignore[reportArgumentType]
                         directions=inst.initial_direction,
@@ -50,7 +53,7 @@ class FuryGraphicsManager:
                 elif type(inst) is graphics.DrawBox:
                     a = actor.box(
                         centers=center,
-                        colors=(0, 0, 1),
+                        colors=color, # (0, 0, 1),
                         scales=inst.scale,
                     )
                 else:
