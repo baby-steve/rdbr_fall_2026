@@ -166,6 +166,9 @@ class ForceVector:
         assert type(other) is ForceVector
         return ForceVector(self.n - other.n, self.f - other.f)
 
+    def __repr__(self):
+        return f"ForceVector({self.n}, {self.f})"
+
 
 class PluckerTransform:
     def __init__(self, E: np.ndarray, r: np.ndarray):
@@ -442,9 +445,11 @@ class RigidBodyInertia:
     @classmethod
     def cuboid(cls, m, x, y, z, com):
         # TODO: validate that the directions are correct.
+        y, z, x = x, y, z
         a = (1 / 12) * m * (y**2 + z**2)
-        b = (1 / 12) * m * (x**2 + y**2)
-        inertia_tensor = np.array([[a, 0.0, 0.0], [0.0, a, 0.0], [0.0, 0.0, b]])
+        b = (1 / 12) * m * (x**2 + z**2)
+        c = (1 / 12) * m * (x**2 + y**2)
+        inertia_tensor = np.array([[a, 0.0, 0.0], [0.0, b, 0.0], [0.0, 0.0, c]])
         inertia_tensor = inertia_tensor + m * crv(com) @ crv(com).T
         h = m * com
         return cls(m, h, inertia_tensor)

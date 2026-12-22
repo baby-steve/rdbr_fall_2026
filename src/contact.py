@@ -40,13 +40,16 @@ def bbox_cuboid(l: float, w: float, h: float) -> list[np.ndarray]:
     ]
 
 
-def ground_contact(p, pd):
+def ground_contact(p, pd, u):
+    assert(not np.isnan(p).any())
+    assert(not np.isnan(pd).any())
+    assert(not np.isnan(u).any())
     # Stiffness of ground plan
-    k = 20_000.0
+    k = 1_000_000 # 5_000.0
     # Damping of the ground plane
-    d = 200.0
+    d = 2000.0 # 300
     # Friction of the ground plane
-    mu = 0.5
+    mu = 0.9
 
     # Normal force calculation
     fn = []
@@ -66,7 +69,8 @@ def ground_contact(p, pd):
     (n_p, n_d) = np.shape(p)
 
     # Tangential deformation of the ground plane
-    u = np.zeros((n_p, n_d - 1))
+    # DEV: WTF is this supposed to be?? Why is it fucking up my simulation so much??
+    # u = np.zeros((n_p, n_d - 1))
 
     f = np.zeros((n_p, n_d))
 
@@ -84,7 +88,8 @@ def ground_contact(p, pd):
         fnc = fn[in_ctact]
         udc = pd[in_ctact, :-1]
 
-        zrc = np.tile(zr[in_ctact], (1, 1)).T
+        # zrc = np.tile(zr[in_ctact], (1, 1)).T
+        zrc = np.tile(zr[in_ctact], (n_d - 1, 1)).T
         kc = k * zrc
         dc = d * zrc
 
@@ -105,13 +110,22 @@ def ground_contact(p, pd):
             ftc[slipping, :] = fts
             udc[slipping, :] = -(fts + fkc[slipping, :]) / dc[slipping, :]
 
+        # if np.isnan(udc).any():
+        #     print(p, pd, u)
+        #     print(udc)
+        #     print(ftc)
+
+        assert(not np.isnan(udc).any())
+        assert(not np.isnan(ftc).any())
+
         # step 2c: apply the corrections to the output variables
         f[in_ctact, :-1] = ftc
         f[in_ctact, 2] = fnc
         ud[in_ctact, :] = udc
+        assert(not np.isnan(f).any())
 
         (n,) = fconec.shape
 
         fcone[in_ctact, :] = np.minimum(2, fconec).reshape((n, 1))
 
-    return f
+    return f, ud, fcone

@@ -13,19 +13,22 @@ class DataManager:
 
         for i, q_i in enumerate(model.q):
             self.position.append([q_i])
-            self.velocity.append([0.0])
             self.torque.append([0.0])
-            self.impact_force.append([0.0])
+
+        for _ in range(8):
+            self.velocity.append([0.0])
+
+        # self.impact_force.append([0.0])
 
     def write_to_file(self, filename):
         # Write simulation data to file.
         # TODO: record the actual model.
-        out = ["Quadruped"]
+        out = ["QuadrupedFB"]
 
         fields = [
             self.position,
-            self.velocity,
-            self.torque,
+            # self.velocity,
+            # self.torque,
         ]
 
         for i, t in enumerate(self.time):
@@ -48,8 +51,8 @@ class DataManager:
 
         fields = [
             self.position,
-            self.velocity,
-            self.torque,
+            # self.velocity,
+            # self.torque,
         ]
 
         for line in lines[1:]:
